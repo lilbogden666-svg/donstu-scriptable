@@ -82,23 +82,30 @@ function compact(d,ls){
   txt(w,cur?("Окончание: "+(x.end||"—")):("До пары: "+(left(x)||"—")),10,C.pink,true); return w;
 }
 function expanded(d,ls){
-  const w=new ListWidget(); w.backgroundColor=new Color(C.bg); w.setPadding(13,14,13,14);
+  const w=new ListWidget(); w.backgroundColor=new Color(C.bg); w.setPadding(10,12,10,12);
   const cur=currentOf(d),main=cur||ls[0];
-  txt(w,"ДГТУ · "+(d.group||"МОЯ ГРУППА"),11,C.blue,true); w.addSpacer(4);
-  if(!main){txt(w,"Пар больше нет 🎉",15,C.white,true);return w;}
-  txt(w,cur?"● СЕЙЧАС ИДЁТ":"БЛИЖАЙШАЯ ПАРА",10,cur?C.green:C.pink,true);
-  if(number(main)) txt(w,"Пара №"+number(main),9,C.muted);
-  txt(w,short(main.subject||"Занятие",58),14,C.white,true);
-  txt(w,[main.date||"",time(main)].filter(Boolean).join(" · "),10,C.muted);
-  txt(w,"Аудитория: "+(main.room||"—"),10,C.white);
-  if(teacher(main)) txt(w,"Преподаватель: "+short(teacher(main),38),10,C.white);
-  txt(w,cur?("Окончание: "+(main.end||"—")):("До пары: "+(left(main)||"—")),11,C.blue,true);
+  txt(w,"ДГТУ · "+(d.group||"МОЯ ГРУППА")+" · ПГ "+subgroup(),10,C.blue,true);
+  w.addSpacer(3);
+  if(!main){txt(w,"Пар больше нет 🎉",14,C.white,true);return w;}
+  txt(w,cur?"● СЕЙЧАС ИДЁТ":"БЛИЖАЙШАЯ ПАРА",9,cur?C.green:C.pink,true);
+  txt(w,short(main.subject||"Занятие",64),13,C.white,true);
+  txt(w,[main.date||"",time(main)].filter(Boolean).join(" · "),10,C.blue,true);
+  const meta=["Ауд. "+(main.room||"—"),teacher(main)].filter(Boolean).join("  ·  ");
+  txt(w,short(meta,76),9,C.muted);
+  txt(w,cur?("До конца: "+(main.end||"—")):("До пары: "+(left(main)||"—")),9,cur?C.green:C.pink,true);
   const upcoming=cur?ls:ls.slice(1);
-  if(upcoming.length){w.addSpacer(6);txt(w,"ДАЛЕЕ ПО РАСПИСАНИЮ",9,C.pink,true);
-    for(const x of upcoming.slice(0,2)){const line=(x.date?x.date+" · ":"")+time(x)+" · "+(x.subject||"Занятие");txt(w,short(line,72),9,C.white);}
+  if(upcoming.length){
+    w.addSpacer(5);
+    txt(w,"СЛЕДУЮЩИЕ ЗАНЯТИЯ",9,C.pink,true);
+    for(const x of upcoming.slice(0,3)){
+      const line=[x.date||"",time(x),x.room?("ауд. "+x.room):"",x.subject||"Занятие"].filter(Boolean).join(" · ");
+      txt(w,short(line,86),9,C.white);
+    }
   }
-  const week=d.week||{}; w.addSpacer(4);
-  txt(w,"За неделю: "+(week.lesson_count??"—")+" пар · "+(week.free_days??"—")+" свободных дней",8,C.muted); return w;
+  const week=d.week||{};
+  w.addSpacer(3);
+  txt(w,"НЕДЕЛЯ  ·  "+(week.lesson_count??"—")+" пар  ·  "+(week.free_days??"—")+" свободных дней",8,C.muted,true);
+  return w;
 }
 async function dashboard(){
   if(!Keychain.contains(TOKEN_KEY)){if(!await pair()) return null;}
