@@ -6,7 +6,7 @@ const SUBGROUP_KEY = "donstu_scriptable_subgroup";
 const DEFAULT_SUBGROUP = "2";
 const REFRESH_MINUTES = 15;
 
-const C = {bg:"#111827",white:"#F8FAFC",muted:"#AAB7C8",blue:"#69A7FF",pink:"#F472B6",green:"#69D6A5"};
+const C = {bg:"#17191F",bg2:"#252832",white:"#F7F7FA",muted:"#A6A9B4",blue:"#9BB8FF",pink:"#FF6FAE",green:"#72DDB4"};
 
 async function api(url, method="GET", token=null, body=null) {
   const r = new Request(url);
@@ -73,47 +73,81 @@ function lockRectangle(d,ls){
   return w;
 }
 function compact(d,ls){
-  const w=new ListWidget(); w.backgroundColor=new Color(C.bg); w.setPadding(9,10,9,10);
+  const w=new ListWidget();
+  const g=new LinearGradient(); g.locations=[0,1]; g.colors=[new Color(C.bg2),new Color(C.bg)];
+  w.backgroundGradient=g; w.setPadding(12,13,12,13); w.cornerRadius=20;
   const cur=currentOf(d),x=cur||ls[0];
-  txt(w,"ДГТУ · "+(d.group||"РАСПИСАНИЕ")+" · ПГ "+subgroup(),9,C.blue,true);
+  const head=w.addStack(); head.layoutHorizontally(); head.centerAlignContent();
+  const mark=head.addText("●"); mark.font=Font.boldSystemFont(8); mark.textColor=new Color(cur?C.green:C.pink);
+  head.addSpacer(5);
+  const title=head.addText("ДГТУ  ·  "+(d.group||"РАСПИСАНИЕ")); title.font=Font.boldSystemFont(10); title.textColor=new Color(C.blue);
+  head.addSpacer();
+  const pg=head.addText("ПГ "+subgroup()); pg.font=Font.mediumSystemFont(9); pg.textColor=new Color(C.muted);
+  w.addSpacer(7);
+  if(!x){txt(w,"На сегодня пар больше нет 🎉",14,C.white,true);return w;}
+  txt(w,cur?"СЕЙЧАС ИДЁТ":"БЛИЖАЙШАЯ ПАРА",9,cur?C.green:C.pink,true);
+  w.addSpacer(2);
+  txt(w,short(x.subject||"Занятие",42),14,C.white,true);
   w.addSpacer(3);
-  if(!x){txt(w,"Пар больше нет 🎉",13,C.white,true);return w;}
-  txt(w,cur?"● СЕЙЧАС ИДЁТ":"БЛИЖАЙШАЯ ПАРА",9,cur?C.green:C.pink,true);
-  txt(w,short(x.subject||"Занятие",48),12,C.white,true);
-  txt(w,[x.date||"",time(x)].filter(Boolean).join(" · "),9,C.blue,true);
-  txt(w,short("Ауд. "+(x.room||"—")+(teacher(x)?" · "+teacher(x):""),54),8,C.muted);
-  txt(w,cur?("До конца: "+(x.end||"—")):("До пары: "+(left(x)||"—")),9,cur?C.green:C.pink,true);
+  const info=w.addStack(); info.layoutHorizontally(); info.centerAlignContent();
+  const clock=info.addText("◷  "+time(x)); clock.font=Font.semiboldSystemFont(10); clock.textColor=new Color(C.white);
+  info.addSpacer(10);
+  const room=info.addText("⌖  "+(x.room||"—")); room.font=Font.mediumSystemFont(10); room.textColor=new Color(C.muted);
+  if(teacher(x)){w.addSpacer(3);txt(w,short("Преподаватель: "+teacher(x),48),9,C.muted);}
+  w.addSpacer(4);
+  const foot=w.addStack(); foot.layoutHorizontally(); foot.centerAlignContent();
+  const remain=foot.addText(cur?("До конца: "+(x.end||"—")):("До пары: "+(left(x)||"—")));
+  remain.font=Font.boldSystemFont(9); remain.textColor=new Color(cur?C.green:C.pink);
   const next=cur?ls:ls.slice(1);
-  if(next.length){
-    const y=next[0];
-    txt(w,short("Далее: "+time(y)+" · "+(y.subject||"Занятие"),54),8,C.white);
-  }
+  if(next.length){foot.addSpacer();const n=foot.addText("Далее "+time(next[0]));n.font=Font.mediumSystemFont(9);n.textColor=new Color(C.muted);}
   return w;
 }
 function expanded(d,ls){
-  const w=new ListWidget(); w.backgroundColor=new Color(C.bg); w.setPadding(10,12,10,12);
+  const w=new ListWidget();
+  const g=new LinearGradient(); g.locations=[0,0.55,1]; g.colors=[new Color("#292B35"),new Color(C.bg2),new Color(C.bg)];
+  w.backgroundGradient=g; w.setPadding(13,15,12,15); w.cornerRadius=22;
   const cur=currentOf(d),main=cur||ls[0];
-  txt(w,"ДГТУ · "+(d.group||"МОЯ ГРУППА")+" · ПГ "+subgroup(),10,C.blue,true);
+  const head=w.addStack(); head.layoutHorizontally(); head.centerAlignContent();
+  const brand=head.addText("ДГТУ"); brand.font=Font.boldSystemFont(11); brand.textColor=new Color(C.blue);
+  head.addSpacer(5);
+  const group=head.addText("· "+(d.group||"МОЯ ГРУППА")); group.font=Font.mediumSystemFont(10); group.textColor=new Color(C.muted);
+  head.addSpacer();
+  const pg=head.addText("ПОДГРУППА "+subgroup()); pg.font=Font.boldSystemFont(8); pg.textColor=new Color(C.pink);
+  w.addSpacer(8);
+  if(!main){txt(w,"На сегодня пар больше нет 🎉",16,C.white,true);return w;}
+  const status=w.addStack(); status.layoutHorizontally(); status.centerAlignContent();
+  const dot=status.addText("●"); dot.font=Font.boldSystemFont(8); dot.textColor=new Color(cur?C.green:C.pink);
+  status.addSpacer(5);
+  const st=status.addText(cur?"ЗАНЯТИЕ ИДЁТ":"БЛИЖАЙШАЯ ПАРА"); st.font=Font.boldSystemFont(9); st.textColor=new Color(cur?C.green:C.pink);
   w.addSpacer(3);
-  if(!main){txt(w,"Пар больше нет 🎉",14,C.white,true);return w;}
-  txt(w,cur?"● СЕЙЧАС ИДЁТ":"БЛИЖАЙШАЯ ПАРА",9,cur?C.green:C.pink,true);
-  txt(w,short(main.subject||"Занятие",64),13,C.white,true);
-  txt(w,[main.date||"",time(main)].filter(Boolean).join(" · "),10,C.blue,true);
-  const meta=["Ауд. "+(main.room||"—"),teacher(main)].filter(Boolean).join("  ·  ");
-  txt(w,short(meta,76),9,C.muted);
-  txt(w,cur?("До конца: "+(main.end||"—")):("До пары: "+(left(main)||"—")),9,cur?C.green:C.pink,true);
+  txt(w,short(main.subject||"Занятие",58),16,C.white,true);
+  w.addSpacer(5);
+  const meta=w.addStack(); meta.layoutHorizontally(); meta.centerAlignContent();
+  const tm=meta.addText("◷  "+time(main)); tm.font=Font.semiboldSystemFont(11); tm.textColor=new Color(C.white);
+  meta.addSpacer(12);
+  const rm=meta.addText("⌖  "+(main.room||"Ауд. —")); rm.font=Font.mediumSystemFont(10); rm.textColor=new Color(C.muted);
+  if(teacher(main)){w.addSpacer(4);txt(w,short("Преподаватель  ·  "+teacher(main),58),9,C.muted);}
+  w.addSpacer(5);
+  const line=w.addStack(); line.layoutHorizontally(); line.centerAlignContent();
+  const remain=line.addText(cur?("До конца · "+(main.end||"—")):("До пары · "+(left(main)||"—")));
+  remain.font=Font.boldSystemFont(10); remain.textColor=new Color(cur?C.green:C.pink);
   const upcoming=cur?ls:ls.slice(1);
   if(upcoming.length){
-    w.addSpacer(5);
-    txt(w,"СЛЕДУЮЩИЕ ЗАНЯТИЯ",9,C.pink,true);
-    for(const x of upcoming.slice(0,3)){
-      const line=[x.date||"",time(x),x.room?("ауд. "+x.room):"",x.subject||"Занятие"].filter(Boolean).join(" · ");
-      txt(w,short(line,86),9,C.white);
+    w.addSpacer(7);
+    const label=w.addText("ДАЛЕЕ ПО РАСПИСАНИЮ"); label.font=Font.boldSystemFont(8); label.textColor=new Color(C.pink);
+    for(const x of upcoming.slice(0,2)){
+      const row=w.addStack(); row.layoutHorizontally(); row.centerAlignContent();
+      const when=row.addText(time(x)); when.font=Font.semiboldSystemFont(9); when.textColor=new Color(C.blue);
+      row.addSpacer(7);
+      const what=row.addText(short(x.subject||"Занятие",48)); what.font=Font.mediumSystemFont(9); what.textColor=new Color(C.white);
     }
   }
   const week=d.week||{};
-  w.addSpacer(3);
-  txt(w,"НЕДЕЛЯ  ·  "+(week.lesson_count??"—")+" пар  ·  "+(week.free_days??"—")+" свободных дней",8,C.muted,true);
+  w.addSpacer();
+  const foot=w.addStack(); foot.layoutHorizontally(); foot.centerAlignContent();
+  const stat=foot.addText("НЕДЕЛЯ  ·  "+(week.lesson_count??"—")+" пар"); stat.font=Font.mediumSystemFont(8); stat.textColor=new Color(C.muted);
+  foot.addSpacer();
+  const free=foot.addText((week.free_days??"—")+" свободных дней"); free.font=Font.mediumSystemFont(8); free.textColor=new Color(C.muted);
   return w;
 }
 async function dashboard(){
