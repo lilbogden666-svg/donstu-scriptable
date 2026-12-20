@@ -63,13 +63,13 @@ function currentOf(d){return d.current_lesson&&belongs(d.current_lesson)?d.curre
 function lockRectangle(d,ls){
   const w=new ListWidget(); w.addAccessoryWidgetBackground=true; w.setPadding(0,0,0,0);
   const cur=currentOf(d), x=cur||ls[0];
-  txt(w,cur?"ДГТУ · СЕЙЧАС ИДЁТ":"ДГТУ · СЛЕДУЮЩАЯ ПАРА",9,cur?C.green:C.blue,true);
-  if(!x){w.addSpacer(2);txt(w,"Пар больше нет 🎉",12,C.white,true);return w;}
+  txt(w,"ДГТУ  ·  "+(d.group||"РАСПИСАНИЕ"),9,C.blue,true);
+  if(!x){w.addSpacer(2);txt(w,"Сегодня пар больше нет",11,C.white,true);return w;}
   w.addSpacer(2);
-  txt(w,short(x.subject||"Занятие",31),12,C.white,true);
-  txt(w,time(x)+" · "+(x.room||"Ауд. —"),10,C.white);
-  const detail=cur?("До "+(x.end||"—")):("Через "+(left(x)||"—"));
-  txt(w,short(detail+(teacher(x)?" · "+teacher(x):""),38),9,cur?C.green:C.muted,true);
+  txt(w,short(x.subject||"Занятие",30),12,C.white,true);
+  txt(w,time(x)+"  ·  "+(x.room||"Ауд. —"),10,C.white);
+  const status=cur?("Идёт · до "+(x.end||"—")):("Через "+(left(x)||"—"));
+  txt(w,short(status+(teacher(x)?" · "+teacher(x):""),39),9,cur?C.green:C.muted,true);
   return w;
 }
 function compact(d,ls){
