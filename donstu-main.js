@@ -79,15 +79,22 @@ function lockRectangle(d,ls){
   return w;
 }
 function compact(d,ls){
-  const w=new ListWidget(); w.backgroundColor=new Color(C.bg); w.setPadding(12,12,12,12);
-  txt(w,"ДГТУ · "+(d.group||"РАСПИСАНИЕ"),11,C.blue,true); w.addSpacer(5);
+  const w=new ListWidget(); w.backgroundColor=new Color(C.bg); w.setPadding(9,10,9,10);
   const cur=currentOf(d),x=cur||ls[0];
-  if(!x){txt(w,"Пар больше нет 🎉",15,C.white,true);return w;}
-  txt(w,cur?"СЕЙЧАС ИДЁТ":"СЛЕДУЮЩАЯ ПАРА",10,cur?C.green:C.pink,true);
-  w.addSpacer(3); txt(w,short(x.subject,42),14,C.white,true); txt(w,time(x),13,C.blue,true);
-  txt(w,"Ауд. "+(x.room||"—"),10,C.muted);
-  if(teacher(x)) txt(w,short(teacher(x),35),10,C.white);
-  txt(w,cur?("Окончание: "+(x.end||"—")):("До пары: "+(left(x)||"—")),10,C.pink,true); return w;
+  txt(w,"ДГТУ · "+(d.group||"РАСПИСАНИЕ")+" · ПГ "+subgroup(),9,C.blue,true);
+  w.addSpacer(3);
+  if(!x){txt(w,"Пар больше нет 🎉",13,C.white,true);return w;}
+  txt(w,cur?"● СЕЙЧАС ИДЁТ":"БЛИЖАЙШАЯ ПАРА",9,cur?C.green:C.pink,true);
+  txt(w,short(x.subject||"Занятие",48),12,C.white,true);
+  txt(w,[x.date||"",time(x)].filter(Boolean).join(" · "),9,C.blue,true);
+  txt(w,short("Ауд. "+(x.room||"—")+(teacher(x)?" · "+teacher(x):""),54),8,C.muted);
+  txt(w,cur?("До конца: "+(x.end||"—")):("До пары: "+(left(x)||"—")),9,cur?C.green:C.pink,true);
+  const next=cur?ls:ls.slice(1);
+  if(next.length){
+    const y=next[0];
+    txt(w,short("Далее: "+time(y)+" · "+(y.subject||"Занятие"),54),8,C.white);
+  }
+  return w;
 }
 function expanded(d,ls){
   const w=new ListWidget(); w.backgroundColor=new Color(C.bg); w.setPadding(10,12,10,12);
