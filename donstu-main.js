@@ -63,12 +63,20 @@ function currentOf(d){return d.current_lesson&&belongs(d.current_lesson)?d.curre
 function lockRectangle(d,ls){
   const w=new ListWidget(); w.addAccessoryWidgetBackground=true; w.setPadding(0,0,0,0);
   const cur=currentOf(d), x=cur||ls[0];
-  txt(w,cur?"● СЕЙЧАС ИДЁТ":"ДГТУ · СЛЕДУЮЩАЯ ПАРА",10,cur?C.green:C.blue,true);
-  if(!x){w.addSpacer(2);txt(w,"Пар больше нет 🎉",13,C.white,true);return w;}
-  w.addSpacer(2); txt(w,short(x.subject||"Занятие",42),13,C.white,true);
-  txt(w,time(x)+" · "+(x.room?"Ауд. "+x.room:"Ауд. —"),10,C.white);
-  const details=[teacher(x),cur?("До окончания: "+(x.end||"—")):("До пары: "+(left(x)||"—"))].filter(Boolean).join(" · ");
-  txt(w,short(details,46),9,cur?C.green:C.blue,true); return w;
+  txt(w,"ДГТУ · "+(d.group||"РАСПИСАНИЕ")+" · "+(cur?"СЕЙЧАС":"СЛЕДУЮЩАЯ ПАРА"),9,cur?C.green:C.blue,true);
+  if(!x){w.addSpacer(2);txt(w,"Пар больше нет 🎉",12,C.white,true);return w;}
+  w.addSpacer(2);
+  txt(w,short(x.subject||"Занятие",38),12,C.white,true);
+  txt(w,(x.date?x.date+" · ":"")+time(x)+" · "+(x.room||"Ауд. —"),9,C.white);
+  const t=teacher(x);
+  if(t) txt(w,short("Преп. "+t,42),8,C.muted);
+  txt(w,cur?("До конца: "+(x.end||"—")):("До пары: "+(left(x)||"—")),9,cur?C.green:C.blue,true);
+  const next=cur?ls:ls.slice(1);
+  if(next.length){
+    const y=next[0];
+    txt(w,short("Далее: "+time(y)+" "+(y.subject||"Занятие"),46),8,C.muted);
+  }
+  return w;
 }
 function compact(d,ls){
   const w=new ListWidget(); w.backgroundColor=new Color(C.bg); w.setPadding(12,12,12,12);
